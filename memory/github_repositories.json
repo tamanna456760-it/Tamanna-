@@ -1,7 +1,104 @@
 {
   "schema_version": 1,
-  "generated_at": null,
-  "source": "GitHub REST API /user/repos",
-  "repository_count": 0,
-  "repositories": []
+  "generated_at": "2026-12-23T06:05:26.657874+00:00",
+  "source": "GitHub REST API /users/{owner}/repos (public repositories only)",
+  "repository_count": 8,
+  "repositories": [
+    {
+      "id": 1435586887,
+      "full_name": "tamanna456760-it/Ai",
+      "name": "Ai",
+      "owner": "tamanna456760-it",
+      "private": false,
+      "archived": false,
+      "default_branch": "main",
+      "html_url": "https://github.com/tamanna456760-it/Ai",
+      "description": "Www.tamanna.com",
+      "updated_at": "2026-11-10T13:30:04Z"
+    },
+    {
+      "id": 1218680376,
+      "full_name": "tamanna456760-it/babyagi",
+      "name": "babyagi",
+      "owner": "tamanna456760-it",
+      "private": false,
+      "archived": false,
+      "default_branch": "main",
+      "html_url": "https://github.com/tamanna456760-it/babyagi",
+      "description": null,
+      "updated_at": "2026-04-27T17:44:29Z"
+    },
+    {
+      "id": 1256129728,
+      "full_name": "tamanna456760-it/Tamanna",
+      "name": "Tamanna",
+      "owner": "tamanna456760-it",
+      "private": false,
+      "archived": false,
+      "default_branch": "main",
+      "html_url": "https://github.com/tamanna456760-it/Tamanna",
+      "description": null,
+      "updated_at": "2026-10-11T19:39:29Z"
+    },
+    {
+      "id": 1092396475,
+      "full_name": "tamanna456760-it/Tamanna-",
+      "name": "Tamanna-",
+      "owner": "tamanna456760-it",
+      "private": false,
+      "archived": false,
+      "default_branch": "main",
+      "html_url": "https://github.com/tamanna456760-it/Tamanna-",
+      "description": null,
+      "updated_at": "2026-11-12T07:19:22Z"
+    },
+    {
+      "id": 1434798766,
+      "full_name": "tamanna456760-it/tamanna-ai",
+      "name": "tamanna-ai",
+      "owner": "tamanna456760-it",
+      "private": false,
+      "archived": false,
+      "default_branch": "main",
+      "html_url": "https://github.com/tamanna456760-it/tamanna-ai",
+      "description": "Www.tamanna.com",
+      "updated_at": "2026-10-26T18:47:48Z"
+    },
+    {
+      "id": 1227174107,
+      "full_name": "tamanna456760-it/Tamanna-server",
+      "name": "Tamanna-server",
+      "owner": "tamanna456760-it",
+      "private": false,
+      "archived": false,
+      "default_branch": "main",
+      "html_url": "https://github.com/tamanna456760-it/Tamanna-server",
+      "description": null,
+      "updated_at": "2026-11-12T12:06:30Z"
+    },
+    {
+      "id": 1449508419,
+      "full_name": "tamanna456760-it/tamanna-website",
+      "name": "tamanna-website",
+      "owner": "tamanna456760-it",
+      "private": false,
+      "archived": false,
+      "default_branch": "main",
+      "html_url": "https://github.com/tamanna456760-it/tamanna-website",
+      "description": "WWW.BD-KING-R7.COM",
+      "updated_at": "2026-11-12T07:05:39Z"
+    },
+    {
+      "id": 1435566017,
+      "full_name": "tamanna456760-it/Tamnna-",
+      "name": "Tamnna-",
+      "owner": "tamanna456760-it",
+      "private": false,
+      "archived": false,
+      "default_branch": "main",
+      "html_url": "https://github.com/tamanna456760-it/Tamnna-",
+      "description": "Www.tamanna.com",
+      "updated_at": "2026-10-27T10:20:58Z"
+    }
+  ]
 }
