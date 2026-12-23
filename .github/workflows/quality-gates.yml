@@ -211,9 +211,7 @@ jobs:
             echo "JavaScript syntax OK: $file"
           done < <(find js scripts -type f -name '*.js' -print0 2>/dev/null)
 
-      - name: Build GitHub Pages project site
-        env:
-          GITHUB_PAGES_BASE_PATH: Tamanna-
+      - name: Build GitHub Pages custom-domain site
         run: npm run build
 
       - name: Validate frontend imports and entry points

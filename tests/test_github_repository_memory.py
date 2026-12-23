@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import json
-
 import pytest
+
+from scripts import sync_github_repositories
 
 from scripts.index_github_repository_memory import (
     index_inventory,
@@ -37,6 +38,27 @@ def test_public_inventory_excludes_private_repository_names_and_descriptions():
     assert [item["full_name"] for item in result["repositories"]] == ["owner/public"]
     assert "secret-project" not in json.dumps(result)
     assert "private marker" not in json.dumps(result)
+
+
+def test_public_sync_does_not_require_a_token(tmp_path, monkeypatch):
+    requested_urls = []
+
+    def fake_request(url, token=None):
+        requested_urls.append((url, token))
+        return [{"full_name": "owner/public", "private": False}]
+
+    monkeypatch.setenv("GITHUB_REPOSITORY_OWNER", "owner")
+    monkeypatch.delenv("TAMANNA_GITHUB_TOKEN", raising=False)
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    monkeypatch.setattr(sync_github_repositories, "request_page", fake_request)
+
+    output = tmp_path / "repositories.json"
+    assert sync_github_repositories.main([
+        "--owner", "owner", "--output", str(output),
+    ]) == 0
+
+    assert "/users/owner/repos" in requested_urls[0][0]
+    assert requested_urls[0][1] is None
 
 
 def test_private_inventory_requires_outside_repo_and_owner_only_permissions(tmp_path):

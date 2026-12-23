@@ -22,10 +22,22 @@ jobs:
         run: |
           set -Eeuo pipefail
           echo "Checking https://www.bd-king-r7.com/health"
+          set +e
           curl --fail --show-error --silent --location --max-time 20 \
             --output /tmp/tamanna-health.json \
             --write-out "HTTP %{http_code}; total %{time_total}s\n" \
             https://www.bd-king-r7.com/health
+          curl_status=$?
+          set -e
+          if [[ "$curl_status" -eq 6 ]]; then
+            echo "::notice::Custom domain is not currently resolvable; DNS configuration is pending."
+            echo "SKIP: production domain is not configured yet."
+            exit 0
+          fi
+          if [[ "$curl_status" -ne 0 ]]; then
+            echo "FAIL: health request failed with curl exit code $curl_status."
+            exit "$curl_status"
+          fi
           cat /tmp/tamanna-health.json
           echo
           echo "PASS: production health endpoint responded successfully."

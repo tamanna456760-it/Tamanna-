@@ -31,8 +31,6 @@ jobs:
         run: npm run check
 
       - name: Build project-site assets
-        env:
-          GITHUB_PAGES_BASE_PATH: /Tamanna-
         run: npm run build
 
       - name: Verify GitHub Pages output
@@ -45,13 +43,13 @@ jobs:
           node --check repository-admin/assets/admin.js
           test -s dist/css/style.css
           test -s dist/js/chat.js
-          grep -q '="/Tamanna-/css/' dist/index.html
-          grep -q '="/Tamanna-/js/' dist/index.html
-          grep -q '="/Tamanna-/css/admin.css' dist/admin/index.html
-          grep -q '="/Tamanna-/js/admin.js' dist/admin/index.html
-          grep -q '"start_url": "/Tamanna-/"' dist/assets/site.webmanifest
-          test ! -e dist/CNAME
-          echo "PASS: project-site paths, manifest, admin navigation, and no custom-domain override"
+          grep -q '="/css/' dist/index.html
+          grep -q '="/js/' dist/index.html
+          grep -q '="/css/admin.css' dist/admin/index.html
+          grep -q '="/js/admin.js' dist/admin/index.html
+          grep -q '"start_url": "/"' dist/assets/site.webmanifest
+          test "$(tr -d '\r\n' < dist/CNAME)" = "www.bd-king-r7.com"
+          echo "PASS: custom-domain paths, manifest, admin navigation, and CNAME"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

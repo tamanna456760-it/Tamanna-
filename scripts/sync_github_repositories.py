@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -22,15 +23,17 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "memory" / "github_repositories.json"
 
 
-def request_page(url: str, token: str) -> list[dict]:
+def request_page(url: str, token: str | None = None) -> list[dict]:
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "Tamanna-AI-GitHub-Memory",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(
         url,
-        headers={
-            "Accept": "application/vnd.github+json",
-            "Authorization": f"Bearer {token}",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "Tamanna-AI-GitHub-Memory",
-        },
+        headers=headers,
     )
     try:
         with urllib.request.urlopen(req, timeout=30) as response:
@@ -70,7 +73,11 @@ def build_inventory(items: list[dict], *, include_private: bool = False) -> dict
     return {
         "schema_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "source": f"GitHub REST API /user/repos ({scope})",
+        "source": (
+            "GitHub REST API /user/repos"
+            if include_private
+            else "GitHub REST API /users/{owner}/repos"
+        ) + f" ({scope})",
         "repository_count": len(repos),
         "repositories": sorted(repos.values(), key=lambda x: x["full_name"].casefold()),
     }
@@ -79,6 +86,29 @@ def build_inventory(items: list[dict], *, include_private: bool = False) -> dict
 def build_public_inventory(items: list[dict]) -> dict:
     """Backward-compatible public-only inventory builder."""
     return build_inventory(items, include_private=False)
+
+
+def get_repository_owner() -> str:
+    owner = os.environ.get("GITHUB_REPOSITORY_OWNER", "").strip()
+    if owner:
+        return owner
+    try:
+        remote = subprocess.run(
+            ["git", "config", "--get", "remote.origin.url"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        remote = ""
+    if remote.endswith(".git"):
+        remote = remote[:-4]
+    if "github.com/" in remote:
+        remote = remote.rsplit("github.com/", 1)[1]
+    if "/" in remote:
+        return remote.split("/", 1)[0]
+    raise ValueError("Repository owner could not be determined")
 
 
 def write_inventory(
@@ -106,16 +136,20 @@ def write_inventory(
     return destination
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default=str(OUT))
+    parser.add_argument(
+        "--owner",
+        help="GitHub account owner to sync in public mode",
+    )
     parser.add_argument(
         "--include-private", action="store_true",
         help="Include private repositories; requires an absolute output outside the Git checkout",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     token = os.environ.get("TAMANNA_GITHUB_TOKEN") or os.environ.get("GITHUB_TOKEN")
-    if not token:
+    if args.include_private and not token:
         print("Missing TAMANNA_GITHUB_TOKEN or GITHUB_TOKEN", file=sys.stderr)
         return 2
 
@@ -123,11 +157,18 @@ def main() -> int:
     page = 1
     try:
         while True:
-            batch = request_page(
-                f"{API}/user/repos?visibility=all&affiliation=owner,collaborator,organization_member"
-                f"&per_page=100&page={page}&sort=full_name&direction=asc",
-                token,
-            )
+            if args.include_private:
+                url = (
+                    f"{API}/user/repos?visibility=all&affiliation=owner,collaborator,organization_member"
+                    f"&per_page=100&page={page}&sort=full_name&direction=asc"
+                )
+            else:
+                owner = args.owner or get_repository_owner()
+                url = (
+                    f"{API}/users/{owner}/repos"
+                    f"?type=owner&per_page=100&page={page}&sort=full_name&direction=asc"
+                )
+            batch = request_page(url, token if args.include_private else None)
             items.extend(batch)
             if len(batch) < 100:
                 break

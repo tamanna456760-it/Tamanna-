@@ -26,7 +26,7 @@ test("GitHub Pages build emits chat/admin pages and required assets without cust
 });
 
 
-test("Cloudflare build and payload validation work without an unverified custom domain", () => {
+test("Cloudflare build and payload validation include the configured custom domain", () => {
   const build = spawnSync(process.execPath, [path.join(root, "scripts/build-static.js")], {
     cwd: root,
     encoding: "utf8",
@@ -38,5 +38,5 @@ test("Cloudflare build and payload validation work without an unverified custom 
     encoding: "utf8",
   });
   assert.equal(verify.status, 0, `${verify.stdout}\\n${verify.stderr}`);
-  assert.match(verify.stdout, /No CNAME configured/);
+  assert.match(verify.stdout, /custom-domain CNAME is valid/);
 });

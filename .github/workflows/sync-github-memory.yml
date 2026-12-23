@@ -25,8 +25,8 @@ jobs:
 
       - name: Sync accessible repositories
         env:
-          TAMANNA_GITHUB_TOKEN: ${{ secrets.TAMANNA_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
-        run: python3 scripts/sync_github_repositories.py
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: python3 scripts/sync_github_repositories.py --owner "$GITHUB_REPOSITORY_OWNER"
 
       - name: Validate public repository inventory
         run: python3 scripts/index_github_repository_memory.py --validate-only
